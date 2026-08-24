@@ -3,7 +3,7 @@
 ## Proven only in public CI after a green run
 
 - schema and policy validation for the rendered manifests;
-- safe behavior of two failed rolling updates in the tested kind version;
+- safe behavior of five failed rolling updates and one blue/green selector cutover in the tested kind version;
 - bounded request continuity during one voluntary worker drain;
 - successful rollback/recovery to three Ready replicas.
 

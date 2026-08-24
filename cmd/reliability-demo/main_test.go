@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -68,6 +69,36 @@ func TestDurationFromSeconds(t *testing.T) {
 	t.Setenv("TEST_SECONDS", "61")
 	if _, err := durationFromSeconds("TEST_SECONDS", 0); err == nil {
 		t.Fatal("expected an error for a delay above the safety ceiling")
+	}
+}
+
+func TestReadinessReportsDependencyFailure(t *testing.T) {
+	t.Parallel()
+
+	dependency := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		writer.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	t.Cleanup(dependency.Close)
+
+	app := testApplication(false, false, 0)
+	app.dependencyURL = dependency.URL
+	app.dependencyHTTP = dependency.Client()
+	request := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+	response := httptest.NewRecorder()
+
+	app.routes(slog.New(slog.NewTextHandler(io.Discard, nil))).ServeHTTP(response, request)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want %d; body=%s", response.Code, http.StatusServiceUnavailable, response.Body.String())
+	}
+	if body := response.Body.String(); body == "" || !strings.Contains(body, "dependency_unavailable") {
+		t.Fatalf("response did not identify dependency failure: %q", body)
+	}
+}
+
+func TestBoundedIntegerRejectsInvalidInput(t *testing.T) {
+	t.Setenv("ALLOCATE_MIB", "not-an-integer")
+	if _, err := boundedInteger("ALLOCATE_MIB", 0, 0, 512); err == nil {
+		t.Fatal("expected invalid integer to fail")
 	}
 }
 

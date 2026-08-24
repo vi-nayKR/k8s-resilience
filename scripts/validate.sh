@@ -29,19 +29,21 @@ if command -v shellcheck >/dev/null; then
 fi
 
 if command -v yamllint >/dev/null; then
-  yamllint -c .yamllint.yml .github kind k8s scenarios
+  yamllint -c .yamllint.yml .github gitops kind k8s scenarios
 fi
 
 kubectl kustomize k8s/base > "$render_dir/base.yaml"
 kubectl kustomize k8s/overlays/kind > "$render_dir/kind.yaml"
 kubectl kustomize scenarios/broken-readiness > "$render_dir/broken-readiness.yaml"
+cp k8s/blue-green/green-deployment.yaml "$render_dir/green-deployment.yaml"
 
-for manifest in "$render_dir/base.yaml" "$render_dir/kind.yaml" "$render_dir/broken-readiness.yaml"; do
+for manifest in "$render_dir/base.yaml" "$render_dir/kind.yaml" "$render_dir/broken-readiness.yaml" "$render_dir/green-deployment.yaml"; do
   kubeconform -strict -summary -kubernetes-version 1.36.0 "$manifest"
 done
 
 conftest test "$render_dir/base.yaml" --policy policy
 conftest test "$render_dir/kind.yaml" --policy policy
+conftest test "$render_dir/green-deployment.yaml" --policy policy
 
 if conftest test scenarios/unsafe-deployment/deployment.yaml --policy policy > "$render_dir/unsafe.out" 2>&1; then
   printf 'unsafe policy fixture unexpectedly passed\n' >&2

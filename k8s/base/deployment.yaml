@@ -17,10 +17,12 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: reliability-demo
+      reliability.track: blue
   template:
     metadata:
       labels:
         app.kubernetes.io/name: reliability-demo
+        reliability.track: blue
     spec:
       serviceAccountName: reliability-demo
       automountServiceAccountToken: false
@@ -53,6 +55,12 @@ spec:
               value: "0"
             - name: SHUTDOWN_DELAY_SECONDS
               value: "3"
+            - name: ALLOCATE_MIB
+              value: "0"
+            - name: READINESS_DEPENDENCY_URL
+              value: ""
+            - name: RELEASE_COLOR
+              value: blue
           startupProbe:
             httpGet:
               path: /startupz

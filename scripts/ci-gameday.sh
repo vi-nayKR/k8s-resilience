@@ -57,8 +57,12 @@ export EVIDENCE_DIR="$evidence_dir"
 export NAMESPACE="reliability-lab"
 export SERVICE_URL="http://127.0.0.1:18080"
 
+"$repo_root/gamedays/blue-green-cutover.sh"
 "$repo_root/gamedays/readiness-rollout.sh"
 "$repo_root/gamedays/bad-image-rollout.sh"
+"$repo_root/gamedays/bad-config-rollout.sh"
+"$repo_root/gamedays/dns-dependency-rollout.sh"
+"$repo_root/gamedays/oom-rollout.sh"
 "$repo_root/gamedays/node-drain.sh"
 
 curl --fail --silent --show-error --max-time 3 "$SERVICE_URL/readyz" > "$evidence_dir/final-ready.json"

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"strconv"
@@ -16,17 +17,22 @@ import (
 )
 
 type application struct {
-	startedAt     time.Time
-	startupDelay  time.Duration
-	shutdownDelay time.Duration
-	forceNotReady bool
-	draining      atomic.Bool
-	hostname      string
+	startedAt      time.Time
+	startupDelay   time.Duration
+	shutdownDelay  time.Duration
+	forceNotReady  bool
+	dependencyURL  string
+	dependencyHTTP *http.Client
+	memory         []byte
+	releaseColor   string
+	draining       atomic.Bool
+	hostname       string
 }
 
 type healthResponse struct {
 	Status   string `json:"status"`
 	Hostname string `json:"hostname"`
+	Release  string `json:"release"`
 }
 
 func main() {
@@ -94,6 +100,21 @@ func newApplicationFromEnvironment() (*application, error) {
 	if err != nil {
 		return nil, fmt.Errorf("FORCE_NOT_READY: %w", err)
 	}
+	dependencyURL := envOrDefault("READINESS_DEPENDENCY_URL", "")
+	if dependencyURL != "" {
+		parsedURL, parseErr := url.ParseRequestURI(dependencyURL)
+		if parseErr != nil || parsedURL.Host == "" || (parsedURL.Scheme != "http" && parsedURL.Scheme != "https") {
+			return nil, errors.New("READINESS_DEPENDENCY_URL must be an absolute HTTP(S) URL")
+		}
+	}
+	allocateMiB, err := boundedInteger("ALLOCATE_MIB", 0, 0, 512)
+	if err != nil {
+		return nil, err
+	}
+	memory := make([]byte, allocateMiB*1024*1024)
+	for offset := 0; offset < len(memory); offset += 4096 {
+		memory[offset] = 1
+	}
 	hostname, err := os.Hostname()
 	if err != nil {
 		hostname = "unknown"
@@ -103,7 +124,13 @@ func newApplicationFromEnvironment() (*application, error) {
 		startupDelay:  startupDelay,
 		shutdownDelay: shutdownDelay,
 		forceNotReady: forceNotReady,
-		hostname:      hostname,
+		dependencyURL: dependencyURL,
+		dependencyHTTP: &http.Client{
+			Timeout: 750 * time.Millisecond,
+		},
+		memory:       memory,
+		releaseColor: envOrDefault("RELEASE_COLOR", "unknown"),
+		hostname:     hostname,
 	}, nil
 }
 
@@ -117,35 +144,56 @@ func (app *application) routes(logger *slog.Logger) http.Handler {
 }
 
 func (app *application) handleRoot(writer http.ResponseWriter, _ *http.Request) {
-	writeJSON(writer, http.StatusOK, healthResponse{Status: "ok", Hostname: app.hostname})
+	writeJSON(writer, http.StatusOK, app.health("ok"))
 }
 
 func (app *application) handleLiveness(writer http.ResponseWriter, _ *http.Request) {
-	writeJSON(writer, http.StatusOK, healthResponse{Status: "alive", Hostname: app.hostname})
+	writeJSON(writer, http.StatusOK, app.health("alive"))
 }
 
 func (app *application) handleStartup(writer http.ResponseWriter, _ *http.Request) {
 	if time.Since(app.startedAt) < app.startupDelay {
-		writeJSON(writer, http.StatusServiceUnavailable, healthResponse{Status: "starting", Hostname: app.hostname})
+		writeJSON(writer, http.StatusServiceUnavailable, app.health("starting"))
 		return
 	}
-	writeJSON(writer, http.StatusOK, healthResponse{Status: "started", Hostname: app.hostname})
+	writeJSON(writer, http.StatusOK, app.health("started"))
 }
 
-func (app *application) handleReadiness(writer http.ResponseWriter, _ *http.Request) {
+func (app *application) handleReadiness(writer http.ResponseWriter, request *http.Request) {
 	if app.draining.Load() {
-		writeJSON(writer, http.StatusServiceUnavailable, healthResponse{Status: "draining", Hostname: app.hostname})
+		writeJSON(writer, http.StatusServiceUnavailable, app.health("draining"))
 		return
 	}
 	if time.Since(app.startedAt) < app.startupDelay {
-		writeJSON(writer, http.StatusServiceUnavailable, healthResponse{Status: "starting", Hostname: app.hostname})
+		writeJSON(writer, http.StatusServiceUnavailable, app.health("starting"))
 		return
 	}
 	if app.forceNotReady {
-		writeJSON(writer, http.StatusServiceUnavailable, healthResponse{Status: "not_ready", Hostname: app.hostname})
+		writeJSON(writer, http.StatusServiceUnavailable, app.health("not_ready"))
 		return
 	}
-	writeJSON(writer, http.StatusOK, healthResponse{Status: "ready", Hostname: app.hostname})
+	if app.dependencyURL != "" {
+		dependencyRequest, err := http.NewRequestWithContext(request.Context(), http.MethodGet, app.dependencyURL, nil)
+		if err != nil {
+			writeJSON(writer, http.StatusServiceUnavailable, app.health("dependency_unavailable"))
+			return
+		}
+		response, err := app.dependencyHTTP.Do(dependencyRequest)
+		if err != nil {
+			writeJSON(writer, http.StatusServiceUnavailable, app.health("dependency_unavailable"))
+			return
+		}
+		_ = response.Body.Close()
+		if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+			writeJSON(writer, http.StatusServiceUnavailable, app.health("dependency_unavailable"))
+			return
+		}
+	}
+	writeJSON(writer, http.StatusOK, app.health("ready"))
+}
+
+func (app *application) health(status string) healthResponse {
+	return healthResponse{Status: status, Hostname: app.hostname, Release: app.releaseColor}
 }
 
 func loggingMiddleware(logger *slog.Logger, next http.Handler) http.Handler {
@@ -163,12 +211,20 @@ func writeJSON(writer http.ResponseWriter, status int, value any) {
 }
 
 func durationFromSeconds(name string, fallback int) (time.Duration, error) {
-	raw := envOrDefault(name, strconv.Itoa(fallback))
-	seconds, err := strconv.Atoi(raw)
-	if err != nil || seconds < 0 || seconds > 60 {
-		return 0, fmt.Errorf("%s must be an integer between 0 and 60", name)
+	seconds, err := boundedInteger(name, fallback, 0, 60)
+	if err != nil {
+		return 0, err
 	}
 	return time.Duration(seconds) * time.Second, nil
+}
+
+func boundedInteger(name string, fallback, minimum, maximum int) (int, error) {
+	raw := envOrDefault(name, strconv.Itoa(fallback))
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < minimum || value > maximum {
+		return 0, fmt.Errorf("%s must be an integer between %d and %d", name, minimum, maximum)
+	}
+	return value, nil
 }
 
 func envOrDefault(name, fallback string) string {

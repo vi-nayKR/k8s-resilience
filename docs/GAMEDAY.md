@@ -14,7 +14,7 @@
 KEEP_CLUSTER=1 ./scripts/ci-gameday.sh
 ```
 
-The sequence is readiness failure, recovery, bad image, recovery, then worker drain. Stop if any invariant fails; later exercises depend on a known-good baseline.
+The sequence is blue/green cutover and rollback, readiness failure, bad image, bad configuration, DNS-dependent readiness, OOM, then worker drain. Each fault is recovered before the next begins. Stop if any invariant fails; later exercises depend on a known-good baseline.
 
 ## Manual diagnosis prompts
 
@@ -23,7 +23,7 @@ Before reading a script, answer:
 1. Which controller owns the failing pod?
 2. Is the container waiting, running but unready, restarting or terminated?
 3. Did desired, updated, available and ready replica counts diverge?
-4. Is the failure application health, image acquisition, scheduling, or eviction?
+4. Is the failure application health, image acquisition, configuration, DNS/dependency, memory, scheduling, or eviction?
 5. What evidence proves the old ReplicaSet is still serving?
 6. What is the safest reversible mitigation?
 

@@ -33,7 +33,8 @@ kubectl -n "$namespace" get deployment,pods -o wide > "$evidence_dir/readiness-f
 printf 'rolling back readiness failure\n'
 kubectl -n "$namespace" rollout undo deployment/"$deployment"
 kubectl -n "$namespace" rollout status deployment/"$deployment" --timeout=180s
-kubectl -n "$namespace" wait --for=condition=Ready pod --selector=app.kubernetes.io/name=reliability-demo --timeout=120s
+ready_replicas="$(kubectl -n "$namespace" get deployment "$deployment" -o jsonpath='{.status.readyReplicas}')"
+[[ "$ready_replicas" == "3" ]]
 curl --fail --silent --show-error --max-time 3 "$service_url/readyz" >/dev/null
 
 printf 'readiness rollout protection and recovery passed\n'

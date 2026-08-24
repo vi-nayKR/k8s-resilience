@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/workflows/ci.yml/badge.svg)](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/workflows/ci.yml)
 
-A reproducible Kubernetes operations lab for diagnosing unsafe rollouts and voluntary disruption. It builds a small Go service, deploys three restricted pods to a three-node kind cluster, injects readiness and image-pull failures, drains a worker while probing the service, rolls back, and uploads the resulting evidence.
+A reproducible Kubernetes operations lab for diagnosing unsafe change and disruption. It builds a small Go service, deploys three restricted pods to a three-node kind cluster, runs a blue/green cutover, injects readiness, image, configuration, DNS-dependency and memory failures, drains a worker while probing the service, rolls back, and uploads the resulting evidence.
 
 This repository is deliberately narrow: it tests whether Kubernetes controls behave as described. It does not call an ephemeral local cluster “production,” “highly available,” or equivalent to EKS/GKE ownership.
 
@@ -14,8 +14,12 @@ On a successful public AMD64 Linux CI run, the workflow proves that:
 - Kustomize output conforms to Kubernetes 1.36 schemas;
 - policy-as-code requires probes, resources, restricted security settings, safe rolling updates and a meaningful PodDisruptionBudget;
 - an intentionally unsafe fixture is rejected by policy;
+- a green Deployment can be verified before traffic, selected explicitly, sampled, and rolled back to blue;
 - a bad-readiness rollout stalls while three existing replicas keep serving, then recovers through rollback;
 - a nonexistent image produces an observed pull failure while existing replicas keep serving, then recovers through rollback;
+- invalid configuration produces a restart with a causal previous log while existing replicas keep serving;
+- an unresolvable dependency produces an observed `dependency_unavailable` readiness body while existing replicas keep serving;
+- allocation above the container memory limit produces an observed `OOMKilled` termination while existing replicas keep serving;
 - one worker can be drained under the PDB without a failed bounded NodePort probe in that exercise;
 - final pod, event, PDB and node state is retained as a short-lived CI artifact.
 
@@ -58,8 +62,12 @@ kind delete cluster --name reliability-gamedays
 
 | Exercise | Injected symptom | Safety control | Recovery |
 | --- | --- | --- | --- |
+| Blue/green cutover | Green reaches Ready but initially receives no Service traffic | explicit track selector and pre-cutover verification | selector switch back to blue |
 | Readiness rollout | New replica returns 503 from `/readyz` while `/livez` remains healthy | readiness probe plus `maxUnavailable: 0` | `kubectl rollout undo` |
 | Bad image | New replica enters `ErrImagePull`/`ImagePullBackOff` | immutable existing ReplicaSet plus safe rolling strategy | `kubectl rollout undo` |
+| Bad config | New replica exits with a bounded configuration error and restarts | startup behavior plus safe rolling strategy | `kubectl rollout undo` |
+| DNS dependency | New replica cannot resolve its readiness dependency | distinct readiness semantics plus safe rolling strategy | `kubectl rollout undo` |
+| Memory limit | New replica is terminated as `OOMKilled` | memory limit plus safe rolling strategy | `kubectl rollout undo` |
 | Worker drain | Voluntary eviction of a worker hosting an app pod | three replicas, PDB `minAvailable: 2`, topology spreading | reschedule, health verification, uncordon |
 
 Each script validates an observable symptom before applying recovery; a command merely returning zero is not treated as enough evidence.
@@ -84,9 +92,10 @@ cmd/                 probe-aware Go service
 kind/                three-node cluster and loopback NodePort mapping
 k8s/base/            Deployment, Service, PDB, Namespace and NetworkPolicies
 k8s/overlays/kind/   kind-only NodePort exposure
+gitops/              Argo CD desired-state example; not installed in CI
 policy/              Conftest reliability/security controls
 gamedays/            symptom validation, failure injection and recovery
-runbooks/            operator diagnosis and mitigation
+runbooks/            six operator diagnosis and mitigation guides
 postmortems/         template and completed exercise reviews
 evidence/            evidence boundary; runtime output stays out of Git
 scripts/             tool install, validation, cluster and CI orchestration

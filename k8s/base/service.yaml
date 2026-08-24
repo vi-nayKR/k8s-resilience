@@ -8,6 +8,7 @@ spec:
   type: ClusterIP
   selector:
     app.kubernetes.io/name: reliability-demo
+    reliability.track: blue
   ports:
     - name: http
       port: 80

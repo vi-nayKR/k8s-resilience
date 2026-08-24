@@ -36,7 +36,8 @@ probe_pid=$!
 
 kubectl drain "$node_name" --ignore-daemonsets --delete-emptydir-data --timeout=150s
 kubectl -n "$namespace" rollout status deployment/reliability-demo --timeout=180s
-kubectl -n "$namespace" wait --for=condition=Ready pod --selector=app.kubernetes.io/name=reliability-demo --timeout=120s
+ready_replicas="$(kubectl -n "$namespace" get deployment reliability-demo -o jsonpath='{.status.readyReplicas}')"
+[[ "$ready_replicas" == "3" ]]
 
 kill "$probe_pid" 2>/dev/null || true
 wait "$probe_pid" 2>/dev/null || true

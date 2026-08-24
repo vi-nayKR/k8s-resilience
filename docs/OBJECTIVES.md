@@ -26,4 +26,8 @@ This criterion has a zero-failure budget only for that finite scripted window. I
 
 ## O3 — Diagnosis precedes recovery
 
-The scripts must observe `Ready=false`, `ErrImagePull`/`ImagePullBackOff`, or the intended eviction state before rollback/uncordon. If the symptom is not present, the exercise fails rather than performing an unexplained repair.
+The scripts must observe the exact intended symptom—`Ready=false`, `ErrImagePull`/`ImagePullBackOff`, a causal invalid-config log, `dependency_unavailable`, `OOMKilled`, or the intended eviction state—before rollback/uncordon. If the symptom is not present, the exercise fails rather than performing an unexplained repair.
+
+## O4 — Blue/green traffic changes only by explicit selection
+
+Green must reach three Ready replicas while the Service continues returning blue. After the selector change, twenty bounded samples must all identify green. Rollback must return the Service to blue before the green Deployment is removed. This proves selector behavior in the lab, not canary analysis or real load-balancer propagation.

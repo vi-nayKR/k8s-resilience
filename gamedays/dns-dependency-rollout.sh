@@ -28,19 +28,35 @@ if [[ -z "$dns_pod" ]]; then
   exit 1
 fi
 
-proxy_output=""
-if proxy_output="$(kubectl get --raw "/api/v1/namespaces/${namespace}/pods/${dns_pod}:8080/proxy/readyz" 2>&1)"; then
-  printf 'unresolvable dependency unexpectedly reported ready\n' >&2
-  exit 1
-fi
-if [[ "$proxy_output" != *"dependency_unavailable"* ]]; then
-  printf 'readiness body did not identify dependency failure: %s\n' "$proxy_output" >&2
+port_forward_log="$evidence_dir/dns-port-forward.log"
+readiness_body="$evidence_dir/dns-readiness-body.json"
+kubectl -n "$namespace" port-forward pod/"$dns_pod" 18081:8080 > "$port_forward_log" 2>&1 &
+port_forward_pid=$!
+
+stop_port_forward() {
+  kill "$port_forward_pid" 2>/dev/null || true
+  wait "$port_forward_pid" 2>/dev/null || true
+}
+trap stop_port_forward EXIT
+
+readiness_status=""
+for _ in $(seq 1 30); do
+  readiness_status="$(curl --silent --show-error --max-time 2 --output "$readiness_body" --write-out '%{http_code}' http://127.0.0.1:18081/readyz 2>/dev/null || true)"
+  if [[ "$readiness_status" == "503" ]]; then
+    break
+  fi
+  sleep 1
+done
+if [[ "$readiness_status" != "503" ]] || ! jq -e '.status == "dependency_unavailable"' "$readiness_body" >/dev/null; then
+  printf 'readiness probe did not expose the expected dependency failure\n' >&2
   exit 1
 fi
 
+stop_port_forward
+trap - EXIT
+
 curl --fail --silent --show-error --max-time 3 "$service_url/readyz" >/dev/null
-printf '%s\n' "$proxy_output" > "$evidence_dir/dns-dependency-failure.txt"
-kubectl -n "$namespace" describe pod "$dns_pod" >> "$evidence_dir/dns-dependency-failure.txt"
+kubectl -n "$namespace" describe pod "$dns_pod" > "$evidence_dir/dns-dependency-failure.txt"
 
 printf 'rolling back unresolvable readiness dependency\n'
 kubectl -n "$namespace" rollout undo deployment/"$deployment"

@@ -2,7 +2,7 @@
 
 ## Trigger
 
-New pods remain Pending with `ErrImagePull` or `ImagePullBackOff` during a rollout.
+New pods remain Pending with `ErrImageNeverPull`, `ErrImagePull` or `ImagePullBackOff` during a rollout.
 
 ## Diagnose
 
@@ -13,7 +13,7 @@ kubectl -n reliability-lab get deployment reliability-demo -o jsonpath='{.spec.t
 kubectl -n reliability-lab get events --sort-by=.lastTimestamp
 ```
 
-Classify the cause: nonexistent tag/digest, registry DNS/network failure, authorization, rate limit, architecture mismatch, or `imagePullPolicy` behavior. In this lab, `reliability-demo:missing` plus `Never` is the deliberate symptom.
+Classify the cause: nonexistent tag/digest, registry DNS/network failure, authorization, rate limit, architecture mismatch, or `imagePullPolicy` behavior. In this lab, `reliability-demo:missing` plus `Never` deliberately produces `ErrImageNeverPull` without contacting a registry.
 
 ## Mitigate
 

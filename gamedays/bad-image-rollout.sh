@@ -22,7 +22,7 @@ if [[ "$ready_replicas" != "3" ]]; then
 fi
 
 waiting_reasons="$(kubectl -n "$namespace" get pods -l app.kubernetes.io/name=reliability-demo -o json | jq -r '[.items[].status.containerStatuses[]?.state.waiting.reason // empty] | unique | join(",")')"
-if [[ "$waiting_reasons" != *"ErrImagePull"* && "$waiting_reasons" != *"ImagePullBackOff"* ]]; then
+if [[ "$waiting_reasons" != *"ErrImagePull"* && "$waiting_reasons" != *"ImagePullBackOff"* && "$waiting_reasons" != *"ErrImageNeverPull"* ]]; then
   printf 'expected image-pull failure was not observed: %s\n' "$waiting_reasons" >&2
   exit 1
 fi

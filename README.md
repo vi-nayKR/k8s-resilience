@@ -16,7 +16,7 @@ On a successful public AMD64 Linux CI run, the workflow proves that:
 - an intentionally unsafe fixture is rejected by policy;
 - a green Deployment can be verified before traffic, selected explicitly, sampled, and rolled back to blue;
 - a bad-readiness rollout stalls while three existing replicas keep serving, then recovers through rollback;
-- a nonexistent image produces an observed pull failure while existing replicas keep serving, then recovers through rollback;
+- a nonexistent image produces an observed `ErrImageNeverPull` failure under the lab's `Never` policy while existing replicas keep serving, then recovers through rollback;
 - invalid configuration produces a restart with a causal previous log while existing replicas keep serving;
 - an unresolvable dependency produces an observed `dependency_unavailable` readiness body while existing replicas keep serving;
 - allocation above the container memory limit produces an observed `OOMKilled` termination while existing replicas keep serving;
@@ -64,7 +64,7 @@ kind delete cluster --name reliability-gamedays
 | --- | --- | --- | --- |
 | Blue/green cutover | Green reaches Ready but initially receives no Service traffic | explicit track selector and pre-cutover verification | selector switch back to blue |
 | Readiness rollout | New replica returns 503 from `/readyz` while `/livez` remains healthy | readiness probe plus `maxUnavailable: 0` | `kubectl rollout undo` |
-| Bad image | New replica enters `ErrImagePull`/`ImagePullBackOff` | immutable existing ReplicaSet plus safe rolling strategy | `kubectl rollout undo` |
+| Bad image | New replica enters `ErrImageNeverPull` (`Never` policy) | immutable existing ReplicaSet plus safe rolling strategy | `kubectl rollout undo` |
 | Bad config | New replica exits with a bounded configuration error and restarts | startup behavior plus safe rolling strategy | `kubectl rollout undo` |
 | DNS dependency | New replica cannot resolve its readiness dependency | distinct readiness semantics plus safe rolling strategy | `kubectl rollout undo` |
 | Memory limit | New replica is terminated as `OOMKilled` | memory limit plus safe rolling strategy | `kubectl rollout undo` |

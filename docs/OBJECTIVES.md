@@ -26,7 +26,7 @@ This criterion has a zero-failure budget only for that finite scripted window. I
 
 ## O3 — Diagnosis precedes recovery
 
-The scripts must observe the exact intended symptom—`Ready=false`, `ErrImagePull`/`ImagePullBackOff`, a causal invalid-config log, `dependency_unavailable`, `OOMKilled`, or the intended eviction state—before rollback/uncordon. If the symptom is not present, the exercise fails rather than performing an unexplained repair.
+The scripts must observe the exact intended symptom—`Ready=false`, `ErrImageNeverPull`/`ErrImagePull`/`ImagePullBackOff`, a causal invalid-config log, `dependency_unavailable`, `OOMKilled`, or the intended eviction state—before rollback/uncordon. If the symptom is not present, the exercise fails rather than performing an unexplained repair.
 
 ## O4 — Blue/green traffic changes only by explicit selection
 

@@ -55,6 +55,8 @@ spec:
               value: "0"
             - name: SHUTDOWN_DELAY_SECONDS
               value: "3"
+            - name: PRESTOP_DELAY_SECONDS
+              value: "5"
             - name: ALLOCATE_MIB
               value: "0"
             - name: READINESS_DEPENDENCY_URL
@@ -82,6 +84,12 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /reliability-demo
+                  - prestop
           resources:
             requests:
               cpu: 25m

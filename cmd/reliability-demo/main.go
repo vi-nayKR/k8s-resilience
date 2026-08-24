@@ -37,6 +37,17 @@ type healthResponse struct {
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if len(os.Args) == 2 && os.Args[1] == "prestop" {
+		preStopDelay, err := durationFromSeconds("PRESTOP_DELAY_SECONDS", 5)
+		if err != nil {
+			logger.Error("invalid pre-stop configuration", "error", err)
+			os.Exit(2)
+		}
+		logger.Info("waiting for endpoint withdrawal before shutdown", "delay", preStopDelay.String())
+		time.Sleep(preStopDelay)
+		return
+	}
+
 	app, err := newApplicationFromEnvironment()
 	if err != nil {
 		logger.Error("invalid configuration", "error", err)

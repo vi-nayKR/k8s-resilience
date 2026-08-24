@@ -25,7 +25,7 @@ This does not guarantee zero failed real-user requests. Application behavior, en
 
 ## Voluntary disruption invariant
 
-The PDB sets `minAvailable: 2`. During `kubectl drain`, eviction should proceed one pod at a time while the Deployment replaces capacity. The test checks `disruptionsAllowed` before starting, probes through the control-plane NodePort, waits for ready replicas, and uncordons the worker after the bounded exercise.
+The PDB sets `minAvailable: 2`. During `kubectl drain`, eviction should proceed one pod at a time while the Deployment replaces capacity. A five-second pre-stop hook runs the existing scratch-image binary in delay mode so endpoint withdrawal can propagate before SIGTERM; the application then performs its own graceful drain. The test checks `disruptionsAllowed` before starting, probes through the control-plane NodePort, waits for ready replicas, and uncordons the worker after the bounded exercise.
 
 PDBs do not protect against involuntary failures such as a powered-off node, kernel panic or host loss. They also do not create capacity; requests, schedulable nodes and placement rules must leave room for replacements.
 

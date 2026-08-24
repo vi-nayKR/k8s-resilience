@@ -30,6 +30,8 @@ Inspect PDB constraints, unmanaged pods, local storage, finalizers, scheduling c
 - no pod remains unexpectedly Pending;
 - events and PDB status are saved with the timeline.
 
+If a request fails even though the PDB preserved ready capacity, inspect endpoint-withdrawal timing separately from pod graceful shutdown. A PDB controls voluntary eviction concurrency; it does not by itself drain network traffic from a terminating endpoint.
+
 ## Abort
 
 If ready capacity falls below two or requests fail, stop further disruption, uncordon the node and restore the last known-good Deployment revision.

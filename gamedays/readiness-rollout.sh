@@ -37,4 +37,3 @@ kubectl -n "$namespace" wait --for=condition=Ready pod --selector=app.kubernetes
 curl --fail --silent --show-error --max-time 3 "$service_url/readyz" >/dev/null
 
 printf 'readiness rollout protection and recovery passed\n'
-

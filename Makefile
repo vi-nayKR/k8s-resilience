@@ -11,4 +11,3 @@ gameday:
 
 clean:
 	kind delete cluster --name reliability-gamedays
-

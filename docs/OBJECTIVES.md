@@ -27,4 +27,3 @@ This criterion has a zero-failure budget only for that finite scripted window. I
 ## O3 — Diagnosis precedes recovery
 
 The scripts must observe `Ready=false`, `ErrImagePull`/`ImagePullBackOff`, or the intended eviction state before rollback/uncordon. If the symptom is not present, the exercise fails rather than performing an unexplained repair.
-

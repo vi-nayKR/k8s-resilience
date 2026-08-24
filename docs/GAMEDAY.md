@@ -36,4 +36,3 @@ If the service loses all ready capacity, immediately undo the active Deployment 
 ```bash
 kind delete cluster --name reliability-gamedays
 ```
-

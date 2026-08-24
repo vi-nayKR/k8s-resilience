@@ -53,4 +53,3 @@ kubectl -n "$namespace" get pods -o wide >> "$evidence_dir/node-drain.txt"
 kubectl -n "$namespace" get poddisruptionbudget -o wide >> "$evidence_dir/node-drain.txt"
 
 printf 'node drain completed without an observed failed request\n'
-

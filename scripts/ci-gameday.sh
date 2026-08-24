@@ -63,4 +63,3 @@ export SERVICE_URL="http://127.0.0.1:18080"
 
 curl --fail --silent --show-error --max-time 3 "$SERVICE_URL/readyz" > "$evidence_dir/final-ready.json"
 printf 'all Kubernetes reliability game days passed\n'
-

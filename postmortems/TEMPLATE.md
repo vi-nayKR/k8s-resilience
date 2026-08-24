@@ -52,4 +52,3 @@ State the reversible mitigation, verification and time boundaries.
 ## Evidence boundary
 
 Link the workflow run/artifact. State what it does not prove.
-

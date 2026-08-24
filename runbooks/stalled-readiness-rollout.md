@@ -40,4 +40,3 @@ Do not delete all unready and old pods together. Preserve the known-good Replica
 ## Escalate
 
 Escalate if the old ReplicaSet is also unhealthy, the probe depends on a failing shared dependency, or rollback cannot recreate its image/config.
-

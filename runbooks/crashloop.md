@@ -26,4 +26,3 @@ Rollback a bad revision if a known-good ReplicaSet exists. If the crash is resou
 - startup, readiness and liveness all reach their intended conditions;
 - service requests succeed;
 - the causal configuration or code change is recorded.
-

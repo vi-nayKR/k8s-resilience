@@ -33,4 +33,3 @@ Inspect PDB constraints, unmanaged pods, local storage, finalizers, scheduling c
 ## Abort
 
 If ready capacity falls below two or requests fail, stop further disruption, uncordon the node and restore the last known-good Deployment revision.
-

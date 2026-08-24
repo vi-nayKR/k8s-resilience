@@ -32,4 +32,3 @@ For a real registry incident, avoid changing credentials or pull policy blindly.
 - three pods are Ready;
 - service readiness succeeds;
 - the Deployment image matches the intended known-good value.
-

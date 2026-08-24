@@ -102,4 +102,3 @@ scenarios/           broken readiness overlay and unsafe policy fixture
 - The policy bundle is a project guardrail, not a complete admission-control program.
 
 Read all boundaries in [limitations](docs/LIMITATIONS.md), and never turn a single green workflow into an uptime percentage.
-

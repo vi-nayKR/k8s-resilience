@@ -25,4 +25,3 @@
 3. Add a stateful disposable dependency with backup/restore evidence.
 4. Run the same suite on ARM64 and retain the workflow evidence.
 5. Test a minor-version Kubernetes upgrade in a separate ephemeral cluster.
-

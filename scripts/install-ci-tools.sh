@@ -55,4 +55,3 @@ tar -xzf "$download_dir/gitleaks.tar.gz" -C "$download_dir" gitleaks
 install -m 0755 "$download_dir/gitleaks" "$tool_dir/gitleaks"
 
 printf '%s\n' "$tool_dir"
-

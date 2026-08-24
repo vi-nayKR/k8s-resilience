@@ -23,4 +23,3 @@
 ## Secret policy
 
 Never add kubeconfigs, cloud tokens, registry credentials, real cluster addresses, employer manifests or copied production events. Use only generated kind credentials and synthetic failure output.
-

@@ -126,4 +126,3 @@ deny contains "ServiceAccount must disable token automount" if {
     input.kind == "ServiceAccount"
     input.automountServiceAccountToken != false
 }
-

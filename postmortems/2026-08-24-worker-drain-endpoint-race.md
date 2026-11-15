@@ -25,7 +25,7 @@ Objective O2 required a worker drain to complete, the Deployment to return to th
 | 17:54:05 | Drain completed after PDB-controlled evictions | failed-run job log |
 | 17:54:07 | Deployment returned to three Ready replicas and node was uncordoned; verifier rejected the run because its probe file was non-empty | failed-run job log |
 | 17:56:27 | Commit `732febf` started a new public workflow with the pre-stop endpoint-withdrawal delay | successful-run metadata |
-| 18:01:00 | All seven scenarios, including the worker drain, passed | [successful run 32759520522](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/runs/32759520522) |
+| 18:01:00 | All seven scenarios, including the worker drain, passed | [successful run 32759520522](https://github.com/vi-nayKR/k8s-resilience/actions/runs/32759520522) |
 
 ## Impact
 
@@ -70,4 +70,4 @@ The failed exercise uncordoned the worker before returning failure and then dest
 
 ## Evidence boundary
 
-The accepted evidence is [workflow run 32759520522](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/runs/32759520522), bound to commit `732febf`. It proves the finite test on one ephemeral kind cluster and one GitHub-hosted AMD64 runner. It does not establish an uptime percentage, physical fault-domain resilience, managed-Kubernetes experience, arbitrary traffic continuity, or professional production incident response.
+The accepted evidence is [workflow run 32759520522](https://github.com/vi-nayKR/k8s-resilience/actions/runs/32759520522), bound to commit `732febf`. It proves the finite test on one ephemeral kind cluster and one GitHub-hosted AMD64 runner. It does not establish an uptime percentage, physical fault-domain resilience, managed-Kubernetes experience, arbitrary traffic continuity, or professional production incident response.

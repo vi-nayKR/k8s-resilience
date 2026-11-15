@@ -7,7 +7,7 @@ Public claims must point to a successful workflow run and name the environment p
 ## Accepted run
 
 - commit: `732febf40f31366faadd653e89fe7bc873854d43`
-- workflow: [run 32759520522](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/runs/32759520522)
+- workflow: [run 32759520522](https://github.com/vi-nayKR/k8s-resilience/actions/runs/32759520522)
 - executed: 2026-08-24 17:56–18:01 UTC
 - environment: GitHub-hosted `ubuntu-latest` AMD64 runner; kind `v0.32.0`; Kubernetes node `v1.36.1`; one control-plane and two worker containers on one Docker host
 - result: static validation passed; blue/green plus five failed-rollout recoveries passed; one bounded worker drain completed with no recorded failed 250 ms readiness probe; final recovery returned the Deployment to three Ready replicas

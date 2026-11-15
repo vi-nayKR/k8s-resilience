@@ -5,7 +5,7 @@ metadata:
   namespace: reliability-lab
   labels:
     app.kubernetes.io/name: reliability-demo
-    app.kubernetes.io/part-of: kubernetes-reliability-gamedays
+    app.kubernetes.io/part-of: k8s-resilience
     reliability.track: green
 spec:
   replicas: 3
@@ -25,7 +25,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: reliability-demo
-        app.kubernetes.io/part-of: kubernetes-reliability-gamedays
+        app.kubernetes.io/part-of: k8s-resilience
         reliability.track: green
     spec:
       serviceAccountName: reliability-demo

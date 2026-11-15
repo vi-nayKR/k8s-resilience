@@ -10,5 +10,5 @@ resources:
   - network-policy.yaml
 labels:
   - pairs:
-      app.kubernetes.io/part-of: kubernetes-reliability-gamedays
+      app.kubernetes.io/part-of: k8s-resilience
     includeTemplates: true

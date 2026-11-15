@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/vi-nayKR/kubernetes-reliability-gamedays.git
+    repoURL: https://github.com/vi-nayKR/k8s-resilience.git
     targetRevision: main
     path: k8s/base
   destination:

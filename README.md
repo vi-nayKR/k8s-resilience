@@ -1,6 +1,6 @@
-# Kubernetes Reliability Game Days
+# Kubernetes Resilience Suite
 
-[![ci](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/workflows/ci.yml/badge.svg)](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/workflows/ci.yml)
+[![ci](https://github.com/vi-nayKR/k8s-resilience/actions/workflows/ci.yml/badge.svg)](https://github.com/vi-nayKR/k8s-resilience/actions/workflows/ci.yml)
 
 A reproducible Kubernetes operations lab for diagnosing unsafe change and disruption. It builds a small Go service, deploys three restricted pods to a three-node kind cluster, runs a blue/green cutover, injects readiness, image, configuration, DNS-dependency and memory failures, drains a worker while probing the service, rolls back, and uploads the resulting evidence.
 
@@ -23,7 +23,7 @@ On a successful public AMD64 Linux CI run, the workflow proves that:
 - one worker can be drained under the PDB without a failed bounded NodePort probe in that exercise;
 - final pod, event, PDB and node state is retained as a short-lived CI artifact.
 
-Reference evidence: [successful run `32759520522`](https://github.com/vi-nayKR/kubernetes-reliability-gamedays/actions/runs/32759520522), commit `732febf`, executed 2026-08-24. The [worker-drain postmortem](postmortems/2026-08-24-worker-drain-endpoint-race.md) records the failed predecessor, diagnosis, correction, and bounded evidence limits.
+Reference evidence: [successful run `32759520522`](https://github.com/vi-nayKR/k8s-resilience/actions/runs/32759520522), commit `732febf`, executed 2026-08-24. The [worker-drain postmortem](postmortems/2026-08-24-worker-drain-endpoint-race.md) records the failed predecessor, diagnosis, correction, and bounded evidence limits.
 
 ## Request and control flow
 
